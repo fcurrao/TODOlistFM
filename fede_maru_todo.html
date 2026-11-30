@@ -468,6 +468,12 @@
         }
 
         .tasks.purchase-page {
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        /* En Listas el scroll lo maneja el contenedor interno de secciones. */
+        .tasks.purchase-page.purchase-groups-page {
             overflow: hidden;
         }
 
@@ -1136,6 +1142,7 @@
             counterEl.textContent = `${pendingCount} elementos por hacer`;
             tasksEl.innerHTML = "";
             tasksEl.classList.toggle("purchase-page", isPurchaseView);
+            tasksEl.classList.toggle("purchase-groups-page", activeList === "Listas");
             pageTitle.textContent = `${activeList} ✓ `;
             addBtn.textContent = `+ Agregar a ${activeList}`;
             addModalTitle.textContent = `Agregar elemento a ${activeList}`;
