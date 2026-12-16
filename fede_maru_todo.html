@@ -252,6 +252,13 @@
             opacity: 1;
         }
 
+        .task.purchase-priority {
+            background: #fff5b8;
+            border-color: #efca63;
+            border-left-color: #e2a900;
+            opacity: 1;
+        }
+
         .task.done-generic {
             background: #e1f3df;
             border-color: #8bc58a;
@@ -329,9 +336,24 @@
 
         .modal-task {
             color: var(--muted);
-            font-size: 13px;
+            font-size: 20px;
+            font-weight: 700;
             margin-bottom: 20px;
             word-break: break-word;
+        }
+
+        .modal-task-details {
+            display: grid;
+            gap: 7px;
+            margin-top: 10px;
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        .modal-task-details a {
+            color: #1769aa;
+            word-break: break-all;
         }
 
         .modal-buttons {
@@ -518,6 +540,17 @@
             cursor: pointer;
         }
 
+        .add-group-btn.font-size-24 {
+            width: 42px;
+            height: 42px;
+            padding: 0;
+            background: #dff3df;
+            border-color: #83bd83;
+            color: #236b2a;
+            font-size: 24px;
+            line-height: 1;
+        }
+
         .add-group-btn[hidden] {
             display: none;
         }
@@ -538,26 +571,92 @@
             right: 8px;
             border: 1px solid #efb0b0;
             border-radius: 7px;
-            padding: 5px 8px;
             background: #fff;
             color: #b42323;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
         }
 
         .purchase-rename-group {
             position: absolute;
             top: 7px;
-            right: 70px;
+            right: 44px;
             border: 1px solid #cbd2d9;
             border-radius: 7px;
-            padding: 5px 8px;
             background: #fff;
             color: var(--text);
-            font-size: 11px;
+        }
+
+        .purchase-add-item {
+            position: absolute;
+            top: 7px;
+            right: 80px;
+            border: 1px solid #b9d8bd;
+            border-radius: 7px;
+            background: #f3fff4;
+            color: #267331;
+        }
+
+        .purchase-add-item,
+        .purchase-rename-group,
+        .purchase-delete-group {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 26px;
+            padding: 0;
+            font-size: 14px;
             font-weight: 700;
+            line-height: 1;
             cursor: pointer;
+        }
+
+        .list-search {
+            width: 100%;
+            margin-bottom: 8px;
+            border: 1px solid #cbd2d9;
+            border-radius: 9px;
+            padding: 10px 12px;
+            font: inherit;
+        }
+
+        .special-search {
+            width: 220px;
+            border: 1px solid #cbd2d9;
+            border-radius: 9px;
+            padding: 9px 11px;
+            font: inherit;
+        }
+
+        .special-search[hidden] {
+            display: none;
+        }
+
+        .list-search-results {
+            display: grid;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
+        .list-search-result {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            border: 1px solid #cbd2d9;
+            border-radius: 9px;
+            padding: 8px 10px;
+            background: #fff;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .list-search-result:hover {
+            background: #ffe1e1;
+        }
+
+        .list-search-result small {
+            color: var(--muted);
         }
 
         .modal .edit-title-btn {
@@ -618,13 +717,86 @@
         }
 
         .modal .common-other-btn {
-            background: #e5e7eb;
-            border-color: #aeb4bc;
+            background: #fff;
+            border-color: #cbd2d9;
         }
 
         .modal .purchase-normal-btn {
-            background: #e1e1e1;
-            border-color: #b0b0b0;
+            background: #dff3df;
+            border-color: #83bd83;
+            color: #236b2a;
+        }
+
+        .special-task-fields {
+            display: grid;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .special-task-fields[hidden] {
+            display: none;
+        }
+
+        .special-task-fields input,
+        .special-task-fields select,
+        .special-task-fields textarea {
+            width: 100%;
+            border: 1px solid #cbd2d9;
+            border-radius: 9px;
+            padding: 11px;
+            font: inherit;
+        }
+
+        .special-task-fields textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        .task-location {
+            display: block;
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        .task-suggestion-list {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            width: 100%;
+            max-height: 190px;
+            overflow-y: auto;
+            z-index: 20;
+            border: 1px solid #cbd2d9;
+            border-radius: 9px;
+            background: #fff;
+            box-shadow: 0 8px 20px rgba(20, 30, 40, .15);
+        }
+
+        .task-suggestion-list[hidden] {
+            display: none;
+        }
+
+        .task-suggestion {
+            display: block;
+            width: 100%;
+            border: 0;
+            border-bottom: 1px solid #edf0f2;
+            padding: 10px;
+            background: #fff;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .task-suggestion:hover {
+            background: #f1f5f8;
+        }
+
+        .task-suggestion small {
+            display: block;
+            margin-top: 2px;
+            color: var(--muted);
         }
 
         .task.done-fede .task-title,
@@ -716,6 +888,11 @@
                 flex-shrink: 0;
                 margin: 0 0 10px 0;
                 border-bottom: 3px solid var(--border);
+            }
+
+            .special-search {
+                width: 150px;
+                max-width: 48%;
             }
 
             h1 {
@@ -851,10 +1028,14 @@
                     <h1 id="pageTitle">Tareas ✓ </h1>
                     <div id="counter" class="counter"></div>
                 </div>
-                <button id="addPurchaseGroupBtn" class="add-group-btn" type="button" hidden>
-                    + Agregar sección
+                <button id="addPurchaseGroupBtn" class="color-green add-group-btn font-size-24" type="button" hidden>
+                    +
                 </button>
+                <input id="specialSearch" class="special-search" type="search"
+                    placeholder="Buscar nombre o lugar..." autocomplete="off" hidden />
             </div>
+            <input id="listSearch" class="list-search" type="search"
+                placeholder="Buscar ítem o sección..." autocomplete="off" hidden />
 
             <section id="tasks" class="tasks"></section>
         </main>
@@ -875,10 +1056,8 @@
             </div>
 
             <div id="commonTaskActions" class="modal-buttons" hidden>
-                <button id="commonDoneBtn" class="common-done-btn" type="button">Ya hecha</button>
-                <button id="commonPendingBtn" class="common-pending-btn" type="button">Pendiente</button>
                 <button id="commonPriorityBtn" class="common-priority-btn" type="button">Prioridad</button>
-                <button id="commonOtherBtn" class="common-other-btn" type="button">Otro</button>
+                <button id="commonOtherBtn" class="common-other-btn" type="button">Normal</button>
             </div>
 
             <div id="purchaseTaskActions" class="modal-buttons" hidden>
@@ -888,6 +1067,9 @@
                 </button>
                 <button id="markNormalBtn" class="purchase-normal-btn" type="button">
                     Marcar comprado
+                </button>
+                <button id="purchasePriorityBtn" class="common-priority-btn" type="button">
+                    Poner en prioridad
                 </button>
                 <div class="purchase-move-controls">
                     <label for="purchaseMoveSelect">Mover a sección</label>
@@ -905,8 +1087,25 @@
     <div id="addTaskBackdrop" class="modal-backdrop">
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
             <h2 id="addModalTitle">Agregar elemento a Tareas</h2>
-            <input id="taskInput" class="task-input" type="text" maxlength="200" placeholder="Escribí el elemento..."
-                autocomplete="off" />
+            <div class="task-suggestion-wrap" style="position:relative">
+                <input id="taskInput" class="task-input" type="text" maxlength="200"
+                    placeholder="Escribí el elemento..." autocomplete="off" />
+                <div id="taskSuggestionList" class="task-suggestion-list" hidden></div>
+            </div>
+            <div id="specialTaskFields" class="special-task-fields" hidden>
+                <input id="specialLinkInput" type="url" placeholder="Link (opcional)" />
+                <input id="specialLocationInput" type="text" placeholder="Ubicación (opcional)" />
+                <select id="specialCategoryInput">
+                    <option value="">Categoría (opcional)</option>
+                    <option value="HOTEL">HOTEL</option>
+                    <option value="PLAYA">PLAYA</option>
+                    <option value="MONTAÑA">MONTAÑA</option>
+                    <option value="CONOCER">CONOCER</option>
+                    <option value="NIEVE">NIEVE</option>
+                </select>
+                <textarea id="specialDescriptionInput" maxlength="1000"
+                    placeholder="Descripción (opcional)"></textarea>
+            </div>
             <div id="purchaseGroupField" class="purchase-group-field" hidden>
                 <label for="purchaseGroupSelect">¿A qué sección de Compras lo agregamos?</label>
                 <select id="purchaseGroupSelect"></select>
@@ -916,6 +1115,30 @@
                 type="button">Agregar</button>
             <button id="closeAddModalBtn" class="close-btn" style="color: #030303;background-color:#f44336"
                 type="button">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="editTaskBackdrop" class="modal-backdrop">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+            <h2 id="editModalTitle">Editar elemento</h2>
+            <input id="editTitleInput" class="task-input" type="text" maxlength="200"
+                placeholder="Título..." />
+            <div id="editSpecialFields" class="special-task-fields">
+                <input id="editLinkInput" type="url" placeholder="Link (opcional)" />
+                <input id="editLocationInput" type="text" placeholder="Ubicación (opcional)" />
+                <select id="editCategoryInput">
+                    <option value="">Categoría (opcional)</option>
+                    <option value="HOTEL">HOTEL</option>
+                    <option value="PLAYA">PLAYA</option>
+                    <option value="MONTAÑA">MONTAÑA</option>
+                    <option value="CONOCER">CONOCER</option>
+                    <option value="NIEVE">NIEVE</option>
+                </select>
+                <textarea id="editDescriptionInput" maxlength="1000"
+                    placeholder="Descripción (opcional)"></textarea>
+            </div>
+            <button id="saveEditBtn" class="add-submit-btn" type="button">Guardar cambios</button>
+            <button id="cancelEditBtn" class="close-btn" type="button">Cancelar</button>
         </div>
     </div>
 
@@ -966,16 +1189,16 @@
             ["💸Grandes", "Grandes"],
             ["👶🏻Joan", "Joan"],
             ["⛰️Viajes", "Viajes"],
-            ["➕Otros", "Otros"]
         ]);
         const canonicalPageName = name => defaultPageLabels.get(name) || name;
 
         let tasks = [];
-        let listNames = ["✅Tareas", "🛒Compras", "📋Listas", "💸Grandes", "👶🏻Joan", "⛰️Viajes", "➕Otros"];
+        let listNames = ["✅Tareas", "🛒Compras", "📋Listas", "💸Grandes", "👶🏻Joan", "⛰️Viajes"];
         let purchaseGroups = [];
         const expandedPurchaseGroups = new Set();
         let activeList = "Tareas";
         let selectedTask = null;
+        let addToPurchaseGroup = "";
 
         const taskInput = document.getElementById("taskInput");
         const addBtn = document.getElementById("addBtn");
@@ -985,13 +1208,30 @@
         const listNav = document.getElementById("listNav");
         const pageTitle = document.getElementById("pageTitle");
         const addPurchaseGroupBtn = document.getElementById("addPurchaseGroupBtn");
+        const specialSearch = document.getElementById("specialSearch");
+        const listSearch = document.getElementById("listSearch");
+        const taskSuggestionList = document.getElementById("taskSuggestionList");
+        const specialTaskFields = document.getElementById("specialTaskFields");
+        const specialLinkInput = document.getElementById("specialLinkInput");
+        const specialLocationInput = document.getElementById("specialLocationInput");
+        const specialCategoryInput = document.getElementById("specialCategoryInput");
+        const specialDescriptionInput = document.getElementById("specialDescriptionInput");
 
         const modalBackdrop = document.getElementById("modalBackdrop");
         const modalTask = document.getElementById("modalTask");
         const addTaskBackdrop = document.getElementById("addTaskBackdrop");
+        const editTaskBackdrop = document.getElementById("editTaskBackdrop");
         const addModalTitle = document.getElementById("addModalTitle");
         const modalAddBtn = document.getElementById("modalAddBtn");
         const closeAddModalBtn = document.getElementById("closeAddModalBtn");
+        const editTitleInput = document.getElementById("editTitleInput");
+        const editSpecialFields = document.getElementById("editSpecialFields");
+        const editLinkInput = document.getElementById("editLinkInput");
+        const editLocationInput = document.getElementById("editLocationInput");
+        const editCategoryInput = document.getElementById("editCategoryInput");
+        const editDescriptionInput = document.getElementById("editDescriptionInput");
+        const saveEditBtn = document.getElementById("saveEditBtn");
+        const cancelEditBtn = document.getElementById("cancelEditBtn");
         const purchaseGroupField = document.getElementById("purchaseGroupField");
         const purchaseGroupSelect = document.getElementById("purchaseGroupSelect");
         const priorityBtn = document.getElementById("priorityBtn");
@@ -1005,14 +1245,13 @@
         const defaultTaskActions = document.getElementById("defaultTaskActions");
         const commonTaskActions = document.getElementById("commonTaskActions");
         const purchaseTaskActions = document.getElementById("purchaseTaskActions");
-        const commonDoneBtn = document.getElementById("commonDoneBtn");
-        const commonPendingBtn = document.getElementById("commonPendingBtn");
         const commonPriorityBtn = document.getElementById("commonPriorityBtn");
         const commonOtherBtn = document.getElementById("commonOtherBtn");
         const markMissingBtn = document.getElementById("markMissingBtn");
         const markNormalBtn = document.getElementById("markNormalBtn");
         const purchaseMoveSelect = document.getElementById("purchaseMoveSelect");
         const movePurchaseBtn = document.getElementById("movePurchaseBtn");
+        const purchasePriorityBtn = document.getElementById("purchasePriorityBtn");
 
         function getArgentinaDateParts() {
             const parts = new Intl.DateTimeFormat("en-US", {
@@ -1124,12 +1363,24 @@
         function render() {
             const isPurchaseView = isPurchasePage();
             const taskListName = isPurchaseView ? "Compras" : activeList;
-            const pageTasks = tasks.filter(
+            const rawPageTasks = tasks.filter(
                 task =>
                     (task.tipoDeActividad || "Tareas") === taskListName &&
                     !(isPurchaseView && isPurchaseGroupRecord(task)) &&
                     (activeList !== "Compras" || purchaseStatus(task) === "missing")
             );
+            const searchableLists = ["Tareas", "Compras", "Listas", "Grandes", "Joan", "Viajes"];
+            const isSearchableList = searchableLists.includes(canonicalPageName(activeList));
+            const searchText = specialSearch.value.trim().toLocaleLowerCase();
+            const pageTasks = isSearchableList && searchText
+                ? rawPageTasks.filter(task =>
+                    String(task.title || "").toLocaleLowerCase().includes(searchText) ||
+                    String(task.ubicacion || "").toLocaleLowerCase().includes(searchText) ||
+                    String(task.descripcion || "").toLocaleLowerCase().includes(searchText) ||
+                    String(task.categoria || "").toLocaleLowerCase().includes(searchText) ||
+                    String(task.grupoCompra || "").toLocaleLowerCase().includes(searchText)
+                )
+                : rawPageTasks;
             const sorted = isPurchaseView
                 ? sortAllPurchaseTasks(pageTasks)
                 : sortTasks(pageTasks);
@@ -1143,6 +1394,13 @@
             tasksEl.innerHTML = "";
             tasksEl.classList.toggle("purchase-page", isPurchaseView);
             tasksEl.classList.toggle("purchase-groups-page", activeList === "Listas");
+            listSearch.hidden = true;
+            listSearch.value = "";
+            specialSearch.hidden = !isSearchableList;
+            specialSearch.placeholder = activeList === "Listas" || activeList === "Compras"
+                ? "Buscar ítem o sección..."
+                : "Buscar nombre o lugar...";
+            if (!isSearchableList) specialSearch.value = "";
             pageTitle.textContent = `${activeList} ✓ `;
             addBtn.textContent = `+ Agregar a ${activeList}`;
             addModalTitle.textContent = `Agregar elemento a ${activeList}`;
@@ -1163,6 +1421,7 @@
             }
 
             if (activeList === "Listas") {
+                renderListSearch(sorted);
                 renderPurchaseGroups(sorted);
                 return;
             }
@@ -1188,6 +1447,7 @@
 
             if (isPurchasePage()) {
                 element.classList.add(`purchase-${purchaseStatus(task)}`);
+                if (task.priority) element.classList.add("purchase-priority");
             } else {
                 if (task.estadoActividad === "otro") {
                     element.classList.add("other-status");
@@ -1221,8 +1481,12 @@
                 const commonLabels = {
                     hecha: "YA HECHA",
                     pendiente: "PENDIENTE",
-                    prioridad: "PRIORIDAD",
-                    otro: "OTRO"
+                    prioridad: ["Joan", "Viajes"].includes(canonicalPageName(activeList))
+                        ? "⭐"
+                        : "PRIORIDAD",
+                    otro: ["Grandes", "Joan", "Viajes"].includes(canonicalPageName(activeList))
+                        ? "NORMAL"
+                        : "OTRO"
                 };
                 badge = `<span class="badge">${commonLabels[task.estadoActividad] || ""}</span>`;
             } else if (isPurchasePage() && purchaseStatus(task) !== "pending") {
@@ -1250,6 +1514,7 @@
                     <div class="task-title">
                         ${pending}
                         <span class="task-text"></span>
+                        <span class="task-location"></span>
                     </div>
                     ${daily}
                     ${badge}
@@ -1258,6 +1523,9 @@
             `;
 
             element.querySelector(".task-text").textContent = task.title;
+            element.querySelector(".task-location").textContent = task.ubicacion
+                ? `📍 ${task.ubicacion}`
+                : "";
 
             if (isPurchasePage() && showPurchaseGroup) {
                 const sectionBadge = document.createElement("span");
@@ -1329,10 +1597,25 @@
                 details.appendChild(summary);
 
                 if (groupName !== "TODO") {
+                    const addItemBtn = document.createElement("button");
+                    addItemBtn.type = "button";
+                    addItemBtn.className = "purchase-add-item";
+                    addItemBtn.textContent = "＋";
+                    addItemBtn.title = "Agregar ítem a esta sección";
+                    addItemBtn.addEventListener("click", event => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        activeList = "Listas";
+                        openAddTaskModal(groupName);
+                    });
+                    details.appendChild(addItemBtn);
+
                     const renameGroupBtn = document.createElement("button");
                     renameGroupBtn.type = "button";
                     renameGroupBtn.className = "purchase-rename-group";
-                    renameGroupBtn.textContent = "Renombrar";
+                    renameGroupBtn.textContent = "✏️";
+                    renameGroupBtn.title = "Renombrar sección";
+                    renameGroupBtn.setAttribute("aria-label", "Renombrar sección");
                     renameGroupBtn.addEventListener("click", event => {
                         event.preventDefault();
                         event.stopPropagation();
@@ -1343,7 +1626,9 @@
                     const deleteGroupBtn = document.createElement("button");
                     deleteGroupBtn.type = "button";
                     deleteGroupBtn.className = "purchase-delete-group";
-                    deleteGroupBtn.textContent = "Borrar";
+                    deleteGroupBtn.textContent = "🗑️";
+                    deleteGroupBtn.title = "Borrar sección";
+                    deleteGroupBtn.setAttribute("aria-label", "Borrar sección");
                     deleteGroupBtn.addEventListener("click", event => {
                         event.preventDefault();
                         event.stopPropagation();
@@ -1394,6 +1679,94 @@
             }
         }
 
+        function renderTaskSuggestions() {
+            taskSuggestionList.innerHTML = "";
+            const queryText = taskInput.value.trim().toLocaleLowerCase();
+            if (!queryText) {
+                taskSuggestionList.hidden = true;
+                return;
+            }
+
+            const uniqueTitles = new Map();
+            tasks
+                .filter(task => task.tipoDeActividad === "Compras" && !isPurchaseGroupRecord(task))
+                .forEach(task => {
+                    const title = String(task.title || "").trim();
+                    if (title &&
+                        title.toLocaleLowerCase().includes(queryText) &&
+                        !uniqueTitles.has(title.toLocaleLowerCase())) {
+                        uniqueTitles.set(title.toLocaleLowerCase(), task);
+                    }
+                });
+
+            for (const task of uniqueTitles.values()) {
+                const option = document.createElement("button");
+                option.type = "button";
+                option.className = "task-suggestion";
+                option.innerHTML = `<span></span><small></small>`;
+                option.querySelector("span").textContent = task.title;
+                option.querySelector("small").textContent =
+                    task.grupoCompra ? `Sección: ${task.grupoCompra}` : "Solo TODO";
+                option.addEventListener("click", () => {
+                    taskInput.value = task.title;
+                    purchaseGroupSelect.value = task.grupoCompra || "";
+                    taskSuggestionList.hidden = true;
+                });
+                taskSuggestionList.appendChild(option);
+            }
+            taskSuggestionList.hidden = !taskSuggestionList.children.length;
+        }
+
+        function selectSuggestedTask() {
+            const title = taskInput.value.trim().toLocaleLowerCase();
+            const match = tasks.find(task =>
+                task.tipoDeActividad === "Compras" &&
+                !isPurchaseGroupRecord(task) &&
+                String(task.title || "").trim().toLocaleLowerCase() === title
+            );
+            if (match) purchaseGroupSelect.value = match.grupoCompra || "";
+        }
+
+        function renderListSearch(purchaseTasks) {
+            const queryText = specialSearch.value.trim().toLocaleLowerCase();
+            if (!queryText) return;
+
+            const results = document.createElement("div");
+            results.className = "list-search-results";
+            purchaseTasks
+                .filter(task => {
+                    const title = String(task.title || "").toLocaleLowerCase();
+                    const group = String(task.grupoCompra || "TODO").toLocaleLowerCase();
+                    return title.includes(queryText) || group.includes(queryText);
+                })
+                .forEach(task => {
+                    const result = document.createElement("button");
+                    result.type = "button";
+                    result.className = "list-search-result";
+                    const title = document.createElement("span");
+                    const group = document.createElement("small");
+                    title.textContent = task.title;
+                    group.textContent = task.grupoCompra || "TODO";
+                    result.append(title, group);
+                    result.addEventListener("click", async () => {
+                        await updateDoc(doc(db, "tasks", task.id), {
+                            estadoCompra: "faltante",
+                            completedBy: null,
+                            completedAt: null,
+                            updatedAt: serverTimestamp()
+                        });
+                        specialSearch.value = "";
+                        render();
+                    });
+                    results.appendChild(result);
+                });
+
+            if (!results.children.length) {
+                results.innerHTML = `<div class="purchase-group-empty">No se encontraron ítems.</div>`;
+            }
+            tasksEl.appendChild(results);
+        }
+
         function renderPurchaseMoveOptions(currentGroup) {
             purchaseMoveSelect.innerHTML = "";
 
@@ -1418,11 +1791,45 @@
 
         function openModal(task) {
             selectedTask = task;
-            modalTask.textContent = task.title;
+            modalTask.innerHTML = "";
+            const modalTitle = document.createElement("div");
+            modalTitle.textContent = task.title;
+            modalTask.appendChild(modalTitle);
+            if (task.link || task.ubicacion || task.categoria || task.descripcion) {
+                const details = document.createElement("div");
+                details.className = "modal-task-details";
+                if (task.link) {
+                    const link = document.createElement("a");
+                    link.href = task.link;
+                    link.target = "_blank";
+                    link.rel = "noopener";
+                    link.textContent = `🔗 ${task.link}`;
+                    details.appendChild(link);
+                }
+                if (task.ubicacion) {
+                    const location = document.createElement("div");
+                    location.textContent = `📍 ${task.ubicacion}`;
+                    details.appendChild(location);
+                }
+                if (task.categoria) {
+                    const category = document.createElement("div");
+                    category.textContent = `🏷️ ${task.categoria}`;
+                    details.appendChild(category);
+                }
+                if (task.descripcion) {
+                    const description = document.createElement("div");
+                    description.textContent = `📝 ${task.descripcion}`;
+                    details.appendChild(description);
+                }
+                modalTask.appendChild(details);
+            }
             const isPurchase = canonicalPageName(activeList) === "Compras" ||
                 task.tipoDeActividad === "Compras";
             const isTaskPage = !isPurchase && canonicalPageName(activeList) === "Tareas";
             const isCommonPage = !isPurchase && !isTaskPage;
+            const isSpecialTask = ["Joan", "Viajes"].includes(
+                canonicalPageName(task.tipoDeActividad || activeList)
+            );
             const isPending = task.completedAt == null && task.completedBy == null;
             const isDaily = task.diaria ||
                 task.type === "daily" ||
@@ -1434,6 +1841,11 @@
             commonTaskActions.style.display = isCommonPage ? "grid" : "none";
             purchaseTaskActions.hidden = !isPurchase;
             purchaseTaskActions.style.display = isPurchase ? "grid" : "none";
+            editTitleBtn.textContent = isSpecialTask ? "Editar todos los datos" : "Editar título";
+            commonPriorityBtn.textContent = isSpecialTask ? "⭐" : "Prioridad";
+            commonOtherBtn.textContent = ["Grandes", "Joan", "Viajes"].includes(
+                canonicalPageName(activeList)
+            ) ? "Normal" : "Otro";
             deleteBtn.style.display = "block";
             uncompleteBtn.style.display = isPending ? "none" : "block";
             if (isPurchase) {
@@ -1447,6 +1859,9 @@
             diaria.style.display = isTaskPage ? "block" : "none";
             diaria.textContent = isDaily ? "Quitar de tareas diarias" : "Marcar como diaria";
             priorityBtn.style.display = isTaskPage && !isDaily ? "block" : "none";
+            purchasePriorityBtn.textContent = task.priority
+                ? "Quitar prioridad"
+                : "Poner en prioridad";
 
             modalBackdrop.classList.add("open");
         }
@@ -1488,15 +1903,24 @@
             listNav.appendChild(addListButton);
         }
 
-        function openAddTaskModal() {
+        function openAddTaskModal(groupName = "") {
             addTaskBackdrop.classList.add("open");
             taskInput.value = "";
+            addToPurchaseGroup = groupName;
+            specialLinkInput.value = "";
+            specialLocationInput.value = "";
+            specialCategoryInput.value = "";
+            specialDescriptionInput.value = "";
+            specialTaskFields.hidden = !["Joan", "Viajes"].includes(canonicalPageName(activeList));
             renderPurchaseGroupOptions();
+            if (groupName) purchaseGroupSelect.value = groupName;
+            renderTaskSuggestions();
             taskInput.focus();
         }
 
         function closeAddTaskModal() {
             addTaskBackdrop.classList.remove("open");
+            taskSuggestionList.hidden = true;
         }
 
         async function createPurchaseGroup() {
@@ -1634,23 +2058,51 @@
             }
         }
 
-        async function editTaskTitle() {
+        function editTaskTitle() {
             if (!selectedTask) return;
 
-            const newTitle = prompt("Editar título:", selectedTask.title)?.trim();
-            if (!newTitle || newTitle === selectedTask.title) return;
+            const isSpecialTask = ["Joan", "Viajes"].includes(
+                canonicalPageName(selectedTask.tipoDeActividad || activeList)
+            );
+            editTitleInput.value = selectedTask.title || "";
+            editLinkInput.value = selectedTask.link || "";
+            editLocationInput.value = selectedTask.ubicacion || "";
+            editCategoryInput.value = selectedTask.categoria || "";
+            editDescriptionInput.value = selectedTask.descripcion || "";
+            editSpecialFields.hidden = !isSpecialTask;
+            editTaskBackdrop.classList.add("open");
+            editTitleInput.focus();
+        }
 
-            if (newTitle.length > 200) {
+        async function saveEditedTask() {
+            if (!selectedTask) return;
+
+            const title = editTitleInput.value.trim();
+            if (!title) return;
+
+            if (title.length > 200) {
                 alert("El título no puede superar los 200 caracteres.");
                 return;
             }
 
+            const isSpecialTask = ["Joan", "Viajes"].includes(
+                canonicalPageName(selectedTask.tipoDeActividad || activeList)
+            );
+            const updates = {
+                title,
+                updatedAt: serverTimestamp()
+            };
+
+            if (isSpecialTask) {
+                updates.link = editLinkInput.value.trim();
+                updates.ubicacion = editLocationInput.value.trim();
+                updates.categoria = editCategoryInput.value;
+                updates.descripcion = editDescriptionInput.value.trim();
+            }
+
             try {
-                await updateDoc(doc(db, "tasks", selectedTask.id), {
-                    title: newTitle,
-                    updatedAt: serverTimestamp()
-                });
-                closeModal();
+                await updateDoc(doc(db, "tasks", selectedTask.id), updates);
+                editTaskBackdrop.classList.remove("open");
             } catch (error) {
                 console.error(error);
                 alert(`No se pudo editar el título (${error.code || error.message}).`);
@@ -1693,10 +2145,20 @@
 
         closeBtn.addEventListener("click", closeModal);
         editTitleBtn.addEventListener("click", editTaskTitle);
+        saveEditBtn.addEventListener("click", saveEditedTask);
+        cancelEditBtn.addEventListener("click", () => {
+            editTaskBackdrop.classList.remove("open");
+        });
 
         modalBackdrop.addEventListener("click", event => {
             if (event.target === modalBackdrop) {
                 closeModal();
+            }
+        });
+
+        editTaskBackdrop.addEventListener("click", event => {
+            if (event.target === editTaskBackdrop) {
+                editTaskBackdrop.classList.remove("open");
             }
         });
 
@@ -1720,13 +2182,22 @@
  
         markMissingBtn.addEventListener("click", () => updatePurchaseStatus("faltante"));
         markNormalBtn.addEventListener("click", () => updatePurchaseStatus("pending"));
+        purchasePriorityBtn.addEventListener("click", async () => {
+            if (!selectedTask || !isPurchasePage()) return;
+
+            await updateDoc(doc(db, "tasks", selectedTask.id), {
+                priority: !selectedTask.priority,
+                updatedAt: serverTimestamp()
+            });
+            closeModal();
+        });
 
         async function updateCommonStatus(status) {
             if (!selectedTask) return;
             if (canonicalPageName(activeList) === "Tareas" || isPurchasePage()) return;
 
             const updates = {
-                estadoActividad: status,
+                estadoActividad: status === "otro" ? null : status,
                 priority: status === "prioridad",
                 completedBy: null,
                 completedAt: null,
@@ -1737,8 +2208,6 @@
             closeModal();
         }
 
-        commonDoneBtn.addEventListener("click", () => updateCommonStatus("hecha"));
-        commonPendingBtn.addEventListener("click", () => updateCommonStatus("pendiente"));
         commonPriorityBtn.addEventListener("click", () => updateCommonStatus("prioridad"));
         commonOtherBtn.addEventListener("click", () => updateCommonStatus("otro"));
 
@@ -1764,6 +2233,13 @@
                 addTask();
             }
         });
+        taskInput.addEventListener("input", () => {
+            selectSuggestedTask();
+            renderTaskSuggestions();
+        });
+        taskInput.addEventListener("change", selectSuggestedTask);
+        listSearch.addEventListener("input", render);
+        specialSearch.addEventListener("input", render);
 
         priorityBtn.addEventListener("click", async () => {
             if (!selectedTask) return;
@@ -1856,17 +2332,25 @@
                 updatedAt: serverTimestamp()
             };
 
+            if (["Joan", "Viajes"].includes(canonicalPageName(activeList))) {
+                newTask.link = specialLinkInput.value.trim();
+                newTask.ubicacion = specialLocationInput.value.trim();
+                newTask.categoria = specialCategoryInput.value;
+                newTask.descripcion = specialDescriptionInput.value.trim();
+            }
+
             if (isPurchasePage()) {
                 newTask.grupoCompra = purchaseGroupSelect.value || null;
             }
 
-            if (activeList === "Compras") {
+            if (activeList === "Compras" || activeList === "Listas") {
                 newTask.estadoCompra = "faltante";
             }
 
             await addDoc(tasksRef, newTask);
 
             taskInput.value = "";
+            taskSuggestionList.hidden = true;
             closeAddTaskModal();
         }
 
@@ -1931,7 +2415,7 @@
                         .filter(name => typeof name === "string" && name.trim())
                         .map(name => name.trim());
 
-                    const defaultNames = ["✅Tareas", "🛒Compras", "📋Listas", "💸Grandes", "👶🏻Joan", "⛰️Viajes", "➕Otros"];
+                    const defaultNames = ["✅Tareas", "🛒Compras", "📋Listas", "💸Grandes", "👶🏻Joan", "⛰️Viajes"];
                     const customUniqueNames = customNames.filter(name =>
                         !defaultNames.some(
                             defaultName => canonicalPageName(defaultName).toLocaleLowerCase() === name.toLocaleLowerCase()
