@@ -2321,6 +2321,21 @@
             const title = taskInput.value.trim();
             if (!title) return;
 
+            if (isPurchasePage()) {
+                const normalizedTitle = title.toLocaleLowerCase();
+                const alreadyMissing = tasks.some(task =>
+                    task.tipoDeActividad === "Compras" &&
+                    !isPurchaseGroupRecord(task) &&
+                    purchaseStatus(task) === "missing" &&
+                    String(task.title || "").trim().toLocaleLowerCase() === normalizedTitle
+                );
+
+                if (alreadyMissing) {
+                    alert(`"${title}" ya está en Faltante.`);
+                    return;
+                }
+            }
+
             const newTask = {
                 title,
                 priority: false,
