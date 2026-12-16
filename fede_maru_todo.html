@@ -774,6 +774,38 @@
             box-shadow: 0 8px 20px rgba(20, 30, 40, .15);
         }
 
+        .task-suggestion-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 8px 6px 10px;
+            border-bottom: 1px solid #edf0f2;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .task-suggestion-close {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .task-suggestion-close:hover {
+            background: #f1f5f8;
+            color: var(--text);
+        }
+
         .task-suggestion-list[hidden] {
             display: none;
         }
@@ -1211,6 +1243,7 @@
         const specialSearch = document.getElementById("specialSearch");
         const listSearch = document.getElementById("listSearch");
         const taskSuggestionList = document.getElementById("taskSuggestionList");
+        let taskSuggestionsDismissed = false;
         const specialTaskFields = document.getElementById("specialTaskFields");
         const specialLinkInput = document.getElementById("specialLinkInput");
         const specialLocationInput = document.getElementById("specialLocationInput");
@@ -1682,10 +1715,27 @@
         function renderTaskSuggestions() {
             taskSuggestionList.innerHTML = "";
             const queryText = taskInput.value.trim().toLocaleLowerCase();
-            if (!queryText) {
+            if (!queryText || taskSuggestionsDismissed) {
                 taskSuggestionList.hidden = true;
                 return;
             }
+
+            const header = document.createElement("div");
+            header.className = "task-suggestion-header";
+            header.innerHTML = "<span>Sugerencias</span>";
+
+            const closeSuggestionsBtn = document.createElement("button");
+            closeSuggestionsBtn.type = "button";
+            closeSuggestionsBtn.className = "task-suggestion-close";
+            closeSuggestionsBtn.setAttribute("aria-label", "Cerrar sugerencias");
+            closeSuggestionsBtn.textContent = "×";
+            closeSuggestionsBtn.addEventListener("click", () => {
+                taskSuggestionsDismissed = true;
+                taskSuggestionList.hidden = true;
+                taskInput.focus();
+            });
+            header.appendChild(closeSuggestionsBtn);
+            taskSuggestionList.appendChild(header);
 
             const uniqueTitles = new Map();
             tasks
@@ -1714,7 +1764,7 @@
                 });
                 taskSuggestionList.appendChild(option);
             }
-            taskSuggestionList.hidden = !taskSuggestionList.children.length;
+            taskSuggestionList.hidden = uniqueTitles.size === 0;
         }
 
         function selectSuggestedTask() {
@@ -1907,6 +1957,7 @@
             addTaskBackdrop.classList.add("open");
             taskInput.value = "";
             addToPurchaseGroup = groupName;
+            taskSuggestionsDismissed = false;
             specialLinkInput.value = "";
             specialLocationInput.value = "";
             specialCategoryInput.value = "";
@@ -2234,6 +2285,7 @@
             }
         });
         taskInput.addEventListener("input", () => {
+            taskSuggestionsDismissed = false;
             selectSuggestedTask();
             renderTaskSuggestions();
         });
