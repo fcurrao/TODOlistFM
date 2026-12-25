@@ -152,6 +152,24 @@
             color: #aeb9c4;
         }
 
+        .list-nav button.order-list-btn {
+            border-style: solid;
+            color: #607080;
+        }
+
+        .list-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 100%;
+        }
+
+        .list-actions button {
+            width: 100% !important;
+            padding-top: 6px !important;
+            padding-bottom: 6px !important;
+        }
+
         .list-nav button[draggable="true"] {
             cursor: grab;
         }
@@ -207,6 +225,16 @@
 
         .delete-list-btn[hidden] {
             display: none;
+        }
+
+        .reset-list-btn {
+            border-color: #9bb9d8;
+            background: #e5eef8;
+            color: #24527c;
+        }
+
+        .reset-list-btn:hover {
+            background: #d3e4f5;
         }
 
         h1 {
@@ -305,6 +333,53 @@
             background: #e5e7eb;
             border-color: #aeb4bc;
             border-left-color: #747b84;
+        }
+
+        .task.discarded {
+            background: #4b5563;
+            border-color: #374151;
+            border-left-color: #1f2937;
+            color: #f3f4f6;
+        }
+
+        .discarded-section {
+            margin-top: 12px;
+        }
+
+        .discarded-section summary {
+            padding: 8px 4px;
+            color: #4b5563;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .order-lists-container {
+            display: grid;
+            gap: 7px;
+            margin: 14px 0;
+        }
+
+        .order-list-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .order-list-name {
+            flex: 1;
+            min-width: 0;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #f8f9fa;
+            font-weight: 700;
+        }
+
+        .order-list-row button {
+            width: 42px;
+            height: 42px;
+            padding: 0;
         }
 
         .task-main {
@@ -1103,6 +1178,11 @@
                 padding: 9px 12px;
             }
 
+            .list-actions {
+                width: auto;
+                flex-shrink: 0;
+            }
+
             .task-composer {
                 margin-top: 0;
                 gap: 4px;
@@ -1150,6 +1230,8 @@
                 <div class="header-title-group">
                     <button id="deleteListBtn" class="delete-list-btn" type="button" aria-label="Borrar esta lista"
                         title="Borrar esta lista" hidden>🗑️</button>
+                    <button id="resetListBtn" class="delete-list-btn reset-list-btn" type="button"
+                        aria-label="Volver todo a pendiente" title="Volver todo a pendiente" hidden>📤</button>
                     <div>
                     <h1 id="pageTitle">Tareas ✓ </h1>
                     <div id="counter" class="counter"></div>
@@ -1198,6 +1280,7 @@
                     <option value="jugetes">jugetes</option>
                     <option value="medicina">medicina</option>
                 </select>
+                <button id="discardBtn" class="common-other-btn" type="button">Descartar</button>
             </div>
 
             <div id="purchaseTaskActions" class="modal-buttons" hidden>
@@ -1315,6 +1398,25 @@
         </div>
     </div>
 
+    <div id="resetListBackdrop" class="modal-backdrop">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetListTitle">
+            <h2 id="resetListTitle">¿Volver todo a pendiente?</h2>
+            <p>Todos los elementos de Viajes volverán a estado pendiente. Para confirmar, escribí <strong>upload</strong>.</p>
+            <input id="resetListConfirmationInput" class="task-input" type="text"
+                placeholder='Escribí "upload"' autocomplete="off" />
+            <button id="confirmResetListBtn" class="add-submit-btn" type="button">Restablecer</button>
+            <button id="cancelResetListBtn" class="close-btn" type="button">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="orderListsBackdrop" class="modal-backdrop">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="orderListsTitle">
+            <h2 id="orderListsTitle">Ordenar listas</h2>
+            <div id="orderListsContainer" class="order-lists-container"></div>
+            <button id="closeOrderListsBtn" class="close-btn" type="button">Cerrar</button>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
 
@@ -1361,12 +1463,15 @@
             ["📋Listas", "Listas"],
             ["💸Grandes", "Grandes"],
             ["👶🏻Joan", "Joan"],
-            ["⛰️Viajes", "Viajes"],
+            ["📍Lugares", "Lugares"],
+            ["⛰️Viajes", "Lugares"],
+            ["☀️Viajes", "Viajes"],
+            ["Lista Viajes", "Viajes"],
         ]);
         const canonicalPageName = name => defaultPageLabels.get(name) || name;
 
         let tasks = [];
-        let listNames = ["✅Tareas", "🛒Compras", "📋Listas", "💸Grandes", "👶🏻Joan", "⛰️Viajes"];
+        let listNames = ["✅Tareas", "🛒Compras", "📋Listas", "💸Grandes", "👶🏻Joan", "📍Lugares", "☀️Viajes"];
         let purchaseGroups = [];
         const expandedPurchaseGroups = new Set();
         let activeList = "Tareas";
@@ -1383,10 +1488,18 @@
         const listNav = document.getElementById("listNav");
         const pageTitle = document.getElementById("pageTitle");
         const deleteListBtn = document.getElementById("deleteListBtn");
+        const resetListBtn = document.getElementById("resetListBtn");
         const deleteListBackdrop = document.getElementById("deleteListBackdrop");
         const deleteListConfirmationInput = document.getElementById("deleteListConfirmationInput");
         const confirmDeleteListBtn = document.getElementById("confirmDeleteListBtn");
         const cancelDeleteListBtn = document.getElementById("cancelDeleteListBtn");
+        const resetListBackdrop = document.getElementById("resetListBackdrop");
+        const resetListConfirmationInput = document.getElementById("resetListConfirmationInput");
+        const confirmResetListBtn = document.getElementById("confirmResetListBtn");
+        const cancelResetListBtn = document.getElementById("cancelResetListBtn");
+        const orderListsBackdrop = document.getElementById("orderListsBackdrop");
+        const orderListsContainer = document.getElementById("orderListsContainer");
+        const closeOrderListsBtn = document.getElementById("closeOrderListsBtn");
         const addPurchaseGroupBtn = document.getElementById("addPurchaseGroupBtn");
         const specialSearch = document.getElementById("specialSearch");
         const listSearch = document.getElementById("listSearch");
@@ -1434,6 +1547,7 @@
         const commonOtherBtn = document.getElementById("commonOtherBtn");
         const commonDoneBtn = document.getElementById("commonDoneBtn");
         const commonCategorySelect = document.getElementById("commonCategorySelect");
+        const discardBtn = document.getElementById("discardBtn");
         const markMissingBtn = document.getElementById("markMissingBtn");
         const markNormalBtn = document.getElementById("markNormalBtn");
         const purchaseMoveSelect = document.getElementById("purchaseMoveSelect");
@@ -1467,6 +1581,12 @@
 
         function sortTasks(list) {
             return [...list].sort((a, b) => {
+                if (isListaViajes()) {
+                    const aDiscarded = a.estadoActividad === "descartada";
+                    const bDiscarded = b.estadoActividad === "descartada";
+                    if (aDiscarded !== bDiscarded) return aDiscarded ? 1 : -1;
+                }
+
                 const aDone = Boolean(a.completedBy) || a.estadoActividad === "hecha";
                 const bDone = Boolean(b.completedBy) || b.estadoActividad === "hecha";
 
@@ -1506,8 +1626,27 @@
         }
 
         function isCustomList() {
-            return !["Tareas", "Compras", "Listas", "Grandes", "Joan", "Viajes"]
+            return !["Tareas", "Compras", "Listas", "Grandes", "Joan", "Lugares"]
                 .includes(canonicalPageName(activeList));
+        }
+
+        function isTravelList() {
+            return canonicalPageName(activeList) === "Lugares";
+        }
+
+        function isListaViajes() {
+            return normalizeListName(activeList) === "Viajes";
+        }
+
+        function normalizeListName(name) {
+            const normalized = String(name || "").trim().replace(/^✅\s*/, "");
+            return normalized === "Lista Viajes" ? "Viajes" : name;
+        }
+
+        function listDisplayName(name) {
+            return normalizeListName(name) === "Viajes"
+                ? "☀️Viajes"
+                : name;
         }
 
         function sortPurchaseTasks(list) {
@@ -1565,16 +1704,20 @@
         }
 
         function render() {
+            activeList = normalizeListName(activeList);
             const isPurchaseView = isPurchasePage();
             const taskListName = isPurchaseView ? "Compras" : activeList;
             const rawPageTasks = tasks.filter(
                 task =>
-                    (task.tipoDeActividad || "Tareas") === taskListName &&
+                    (
+                        (task.tipoDeActividad || "Tareas") === taskListName ||
+                        (isListaViajes() && normalizeListName(task.tipoDeActividad) === "Viajes")
+                    ) &&
                     !(isPurchaseView && isPurchaseGroupRecord(task)) &&
                     !isListRecord(task) &&
                     (activeList !== "Compras" || purchaseStatus(task) === "missing")
             );
-            const searchableLists = ["Tareas", "Compras", "Listas", "Grandes", "Joan", "Viajes"];
+            const searchableLists = ["Tareas", "Compras", "Listas", "Grandes", "Joan", "Lugares"];
             const isSearchableList = searchableLists.includes(canonicalPageName(activeList)) ||
                 isCustomList();
             const searchText = specialSearch.value.trim().toLocaleLowerCase();
@@ -1590,11 +1733,17 @@
             const sorted = isPurchaseView
                 ? sortAllPurchaseTasks(pageTasks)
                 : sortTasks(pageTasks);
+            const discardedTasks = isListaViajes()
+                ? sorted.filter(task => task.estadoActividad === "descartada")
+                : [];
+            const visibleSorted = discardedTasks.length
+                ? sorted.filter(task => task.estadoActividad !== "descartada")
+                : sorted;
             const pendingCount = activeList === "Compras"
-                ? sorted.length
+                ? visibleSorted.length
                 : activeList === "Listas"
-                ? sorted.filter(task => purchaseStatus(task) !== "bought").length
-                : sorted.filter(task => !task.completedBy && task.estadoActividad !== "hecha").length;
+                ? visibleSorted.filter(task => purchaseStatus(task) !== "bought").length
+                : visibleSorted.filter(task => !task.completedBy && task.estadoActividad !== "hecha").length;
 
             counterEl.textContent = `${pendingCount} elementos por hacer`;
             tasksEl.innerHTML = "";
@@ -1609,33 +1758,34 @@
                 ? "Buscar elemento..."
                 : "Buscar nombre o lugar...";
             if (!isSearchableList) specialSearch.value = "";
-            pageTitle.textContent = `${activeList} ✓ `;
-            addBtn.textContent = `+ Agregar a ${activeList}`;
-            addModalTitle.textContent = `Agregar elemento a ${activeList}`;
-            deleteListBtn.hidden = !isCustomList();
+            pageTitle.textContent = `${listDisplayName(activeList)} ✓ `;
+            addBtn.textContent = `+ Agregar a ${listDisplayName(activeList)}`;
+            addModalTitle.textContent = `Agregar elemento a ${listDisplayName(activeList)}`;
+            deleteListBtn.hidden = !isCustomList() || isListaViajes();
+            resetListBtn.hidden = !isListaViajes();
             addPurchaseGroupBtn.hidden = activeList !== "Listas";
             purchaseGroupField.hidden = !isPurchaseView;
             renderPurchaseGroupOptions();
 
             if (activeList === "Compras") {
-                if (!sorted.length) {
+                if (!visibleSorted.length) {
                     tasksEl.innerHTML = `
                         <div class="empty">No hay compras faltantes.</div>
                     `;
                     return;
                 }
 
-                appendTaskCards(tasksEl, sorted, true);
+                appendTaskCards(tasksEl, visibleSorted, true);
                 return;
             }
 
             if (activeList === "Listas") {
-                renderListSearch(sorted);
-                renderPurchaseGroups(sorted);
+                renderListSearch(visibleSorted);
+                renderPurchaseGroups(visibleSorted);
                 return;
             }
 
-            if (!sorted.length) {
+            if (!visibleSorted.length && !discardedTasks.length) {
                 tasksEl.innerHTML = `
         <div class="empty">
             Esta lista está vacía. Agregá el primer elemento.
@@ -1647,7 +1797,10 @@
                 return;
             }
 
-            appendTaskCards(tasksEl, sorted);
+            appendTaskCards(tasksEl, visibleSorted);
+            if (discardedTasks.length) {
+                renderDiscardedTasks(discardedTasks);
+            }
         }
 
         function createTaskElement(task, showPurchaseGroup = false) {
@@ -1658,7 +1811,9 @@
                 element.classList.add(`purchase-${purchaseStatus(task)}`);
                 if (task.priority) element.classList.add("purchase-priority");
             } else {
-                if (task.estadoActividad === "otro") {
+                if (task.estadoActividad === "descartada") {
+                    element.classList.add("discarded");
+                } else if (task.estadoActividad === "otro") {
                     element.classList.add("other-status");
                 } else if (task.estadoActividad === "hecha" || task.completedBy === "hecha") {
                     element.classList.add("done-generic");
@@ -1695,10 +1850,10 @@
                 const commonLabels = {
                     hecha: "YA HECHA",
                     pendiente: "PENDIENTE",
-                    prioridad: ["Joan", "Viajes"].includes(canonicalPageName(activeList))
+                    prioridad: ["Joan", "Lugares"].includes(canonicalPageName(activeList))
                         ? "⭐"
                         : "PRIORIDAD",
-                    otro: ["Grandes", "Joan", "Viajes"].includes(canonicalPageName(activeList))
+                    otro: ["Grandes", "Joan", "Lugares"].includes(canonicalPageName(activeList))
                         ? "NORMAL"
                         : "OTRO"
                 };
@@ -1769,6 +1924,21 @@
                 previousDone = isDone;
                 container.appendChild(createTaskElement(task, showPurchaseGroup));
             }
+        }
+
+        function renderDiscardedTasks(discardedTasks) {
+            const details = document.createElement("details");
+            details.className = "discarded-section";
+
+            const summary = document.createElement("summary");
+            summary.textContent = `DESCARTADAS (${discardedTasks.length})`;
+            details.appendChild(summary);
+
+            const items = document.createElement("div");
+            items.className = "discarded-items";
+            appendTaskCards(items, discardedTasks);
+            details.appendChild(items);
+            tasksEl.appendChild(details);
         }
 
         function renderPurchaseGroups(purchaseTasks) {
@@ -2063,7 +2233,7 @@
                 task.tipoDeActividad === "Compras";
             const isTaskPage = !isPurchase && canonicalPageName(activeList) === "Tareas";
             const isCommonPage = !isPurchase && !isTaskPage;
-            const isSpecialTask = ["Joan", "Viajes"].includes(
+            const isSpecialTask = ["Joan", "Lugares"].includes(
                 canonicalPageName(task.tipoDeActividad || activeList)
             );
             const isPending = task.completedAt == null && task.completedBy == null;
@@ -2081,7 +2251,7 @@
             commonPriorityBtn.textContent = isSpecialTask ? "⭐" : "Prioridad";
             commonOtherBtn.textContent = isCustomList()
                 ? "Pendiente"
-                : ["Grandes", "Joan", "Viajes"].includes(
+                : ["Grandes", "Joan", "Lugares"].includes(
                 canonicalPageName(activeList)
             ) ? "Normal" : "Otro";
             commonDoneBtn.textContent = task.estadoActividad === "hecha"
@@ -2094,6 +2264,11 @@
             commonOtherBtn.classList.toggle("common-pending-btn", isCommonDone);
             commonOtherBtn.classList.toggle("common-other-btn", !isCommonDone);
             commonCategorySelect.value = task.categoria || "otros";
+            commonCategorySelect.hidden = isCustomList() && !isListaViajes();
+            discardBtn.style.display = isListaViajes() ? "block" : "none";
+            discardBtn.textContent = task.estadoActividad === "descartada"
+                ? "Restaurar elemento"
+                : "Descartar elemento";
             deleteBtn.style.display = "block";
             uncompleteBtn.style.display = isPending ? "none" : "block";
             if (isPurchase) {
@@ -2153,13 +2328,75 @@
             render();
         }
 
+        function renderListOrderOptions() {
+            orderListsContainer.innerHTML = "";
+
+            const taskListNames = tasks
+                .filter(isListRecord)
+                .map(task => String(task.name || task.title || "").trim())
+                .filter(Boolean);
+            listNames = [...new Set([...listNames, ...taskListNames])];
+
+            listNames.forEach((name, index) => {
+                const row = document.createElement("div");
+                row.className = "order-list-row";
+
+                const label = document.createElement("div");
+                label.className = "order-list-name";
+                label.textContent = name;
+                row.appendChild(label);
+
+                const upButton = document.createElement("button");
+                upButton.type = "button";
+                upButton.textContent = "↑";
+                upButton.setAttribute("aria-label", `Subir ${name}`);
+                upButton.disabled = index === 0;
+                upButton.addEventListener("click", () => {
+                    if (index === 0) return;
+                    [listNames[index - 1], listNames[index]] =
+                        [listNames[index], listNames[index - 1]];
+                    saveListOrder();
+                    renderListOrderOptions();
+                    renderListNav();
+                });
+                row.appendChild(upButton);
+
+                const downButton = document.createElement("button");
+                downButton.type = "button";
+                downButton.textContent = "↓";
+                downButton.setAttribute("aria-label", `Bajar ${name}`);
+                downButton.disabled = index === listNames.length - 1;
+                downButton.addEventListener("click", () => {
+                    if (index === listNames.length - 1) return;
+                    [listNames[index], listNames[index + 1]] =
+                        [listNames[index + 1], listNames[index]];
+                    saveListOrder();
+                    renderListOrderOptions();
+                    renderListNav();
+                });
+                row.appendChild(downButton);
+
+                orderListsContainer.appendChild(row);
+            });
+        }
+
+        function openOrderListsModal() {
+            renderListOrderOptions();
+            orderListsBackdrop.classList.add("open");
+        }
+
+        function closeOrderListsModal() {
+            orderListsBackdrop.classList.remove("open");
+        }
+
         function renderListNav() {
             listNav.innerHTML = "";
+            listNames = [...new Set(listNames.map(normalizeListName))];
 
             const appendNavButton = (name, pageName, className = "") => {
                 const button = document.createElement("button");
                 button.type = "button";
-                button.textContent = name;
+                button.textContent = listDisplayName(name);
                 if (className) button.className = className;
                 button.draggable = true;
                 button.classList.toggle("active", pageName === activeList);
@@ -2191,7 +2428,7 @@
             };
 
             for (const name of listNames) {
-                const pageName = canonicalPageName(name);
+                    const pageName = normalizeListName(canonicalPageName(name));
                 appendNavButton(name, pageName);
             }
 
@@ -2200,7 +2437,17 @@
             addListButton.className = "add-list-btn";
             addListButton.textContent = "+ Nueva lista";
             addListButton.addEventListener("click", createList);
-            listNav.appendChild(addListButton);
+            const orderListsButton = document.createElement("button");
+            orderListsButton.type = "button";
+            orderListsButton.className = "order-list-btn";
+            orderListsButton.textContent = "☷ Ordenar";
+            orderListsButton.addEventListener("click", openOrderListsModal);
+
+            const listActions = document.createElement("div");
+            listActions.className = "list-actions";
+            listActions.appendChild(addListButton);
+            listActions.appendChild(orderListsButton);
+            listNav.appendChild(listActions);
         }
 
         function openAddTaskModal(groupName = "") {
@@ -2214,8 +2461,9 @@
             specialDescriptionInput.value = "";
             newListStatusInput.value = "pendiente";
             newListCategoryInput.value = "otros";
+            newListCategoryInput.hidden = isCustomList() && !isListaViajes();
             newListPriorityInput.checked = false;
-            specialTaskFields.hidden = !["Joan", "Viajes"].includes(canonicalPageName(activeList));
+            specialTaskFields.hidden = !["Joan", "Lugares"].includes(canonicalPageName(activeList));
             newListOptions.hidden = !isCustomList();
             taskSuggestionList.hidden = isCustomList();
             renderPurchaseGroupOptions();
@@ -2367,7 +2615,7 @@
         function editTaskTitle() {
             if (!selectedTask) return;
 
-            const isSpecialTask = ["Joan", "Viajes"].includes(
+            const isSpecialTask = ["Joan", "Lugares"].includes(
                 canonicalPageName(selectedTask.tipoDeActividad || activeList)
             );
             editTitleInput.value = selectedTask.title || "";
@@ -2391,7 +2639,7 @@
                 return;
             }
 
-            const isSpecialTask = ["Joan", "Viajes"].includes(
+            const isSpecialTask = ["Joan", "Lugares"].includes(
                 canonicalPageName(selectedTask.tipoDeActividad || activeList)
             );
             const updates = {
@@ -2447,6 +2695,11 @@
                 });
 
                 activeList = name;
+                if (!listNames.includes(name)) {
+                    listNames.push(name);
+                    saveListOrder();
+                    renderListNav();
+                }
             } catch (error) {
                 console.error(error);
                 alert("No se pudo crear la lista. Revisá la conexión.");
@@ -2474,9 +2727,10 @@
 
             const listToDelete = activeList;
             const listTasks = tasks.filter(task =>
-                task.tipoDeActividad === listToDelete || (
+                task.tipoDeActividad === listToDelete ||
+                (listToDelete === "Viajes" && normalizeListName(task.tipoDeActividad) === "Viajes") || (
                     isListRecord(task) &&
-                    String(task.name || task.title || "").trim() === listToDelete
+                    normalizeListName(task.name || task.title) === normalizeListName(listToDelete)
                 )
             );
 
@@ -2494,12 +2748,59 @@
             }
         }
 
+        function openResetListModal() {
+            if (!isListaViajes()) return;
+            resetListConfirmationInput.value = "";
+            resetListBackdrop.classList.add("open");
+            resetListConfirmationInput.focus();
+        }
+
+        function closeResetListModal() {
+            resetListBackdrop.classList.remove("open");
+        }
+
+        async function resetViajesList() {
+            if (!isListaViajes()) return;
+            if (resetListConfirmationInput.value.trim().toLocaleLowerCase() !== "upload") {
+                alert('Para restablecer la lista tenés que escribir "upload".');
+                return;
+            }
+
+            const viajesTasks = tasks.filter(task =>
+                normalizeListName(task.tipoDeActividad) === "Viajes"
+            );
+            try {
+                await Promise.all(viajesTasks.map(task =>
+                    updateDoc(doc(db, "tasks", task.id), {
+                        estadoActividad: "pendiente",
+                        completedBy: null,
+                        completedAt: null,
+                        updatedAt: serverTimestamp()
+                    })
+                ));
+                closeResetListModal();
+            } catch (error) {
+                console.error(error);
+                alert(`No se pudo restablecer Viajes (${error.code || error.message}).`);
+            }
+        }
+
         closeBtn.addEventListener("click", closeModal);
         deleteListBtn.addEventListener("click", openDeleteListModal);
         confirmDeleteListBtn.addEventListener("click", deleteCurrentList);
         cancelDeleteListBtn.addEventListener("click", closeDeleteListModal);
         deleteListBackdrop.addEventListener("click", event => {
             if (event.target === deleteListBackdrop) closeDeleteListModal();
+        });
+        resetListBtn.addEventListener("click", openResetListModal);
+        confirmResetListBtn.addEventListener("click", resetViajesList);
+        cancelResetListBtn.addEventListener("click", closeResetListModal);
+        resetListBackdrop.addEventListener("click", event => {
+            if (event.target === resetListBackdrop) closeResetListModal();
+        });
+        closeOrderListsBtn.addEventListener("click", closeOrderListsModal);
+        orderListsBackdrop.addEventListener("click", event => {
+            if (event.target === orderListsBackdrop) closeOrderListsModal();
         });
         editTitleBtn.addEventListener("click", editTaskTitle);
         saveEditBtn.addEventListener("click", saveEditedTask);
@@ -2593,6 +2894,19 @@
 
             await updateDoc(doc(db, "tasks", selectedTask.id), {
                 categoria: commonCategorySelect.value || null,
+                updatedAt: serverTimestamp()
+            });
+            closeModal();
+        });
+
+        discardBtn.addEventListener("click", async () => {
+            if (!selectedTask || !isListaViajes()) return;
+
+            const isDiscarded = selectedTask.estadoActividad === "descartada";
+            await updateDoc(doc(db, "tasks", selectedTask.id), {
+                estadoActividad: isDiscarded ? "pendiente" : "descartada",
+                completedBy: null,
+                completedAt: null,
                 updatedAt: serverTimestamp()
             });
             closeModal();
@@ -2737,14 +3051,16 @@
 
             if (isCustomList()) {
                 newTask.estadoActividad = newListStatusInput.value;
-                newTask.categoria = newListCategoryInput.value || null;
+                if (isListaViajes()) {
+                    newTask.categoria = newListCategoryInput.value || "otros";
+                }
                 newTask.priority = newListPriorityInput.checked;
                 if (newListStatusInput.value === "hecha") {
                     newTask.completedAt = serverTimestamp();
                 }
             }
 
-            if (["Joan", "Viajes"].includes(canonicalPageName(activeList))) {
+            if (["Joan", "Lugares"].includes(canonicalPageName(activeList))) {
                 newTask.link = specialLinkInput.value.trim();
                 newTask.ubicacion = specialLocationInput.value.trim();
                 newTask.categoria = specialCategoryInput.value;
@@ -2777,12 +3093,32 @@
                         ...item.data()
                     }));
 
-                    const defaultNames = ["✅Tareas", "🛒Compras", "📋Listas", "💸Grandes", "👶🏻Joan", "⛰️Viajes"];
+                    const placeTitles = new Set(["mabu", "del pinart apart", "pinart apart"]);
+                    const placesToMove = tasks.filter(task =>
+                        !isListRecord(task) &&
+                        placeTitles.has(String(task.title || "").trim().toLocaleLowerCase()) &&
+                        normalizeListName(task.tipoDeActividad) === "Viajes"
+                    );
+                    if (placesToMove.length) {
+                        Promise.all(placesToMove.map(task =>
+                            updateDoc(doc(db, "tasks", task.id), {
+                                tipoDeActividad: "Lugares",
+                                updatedAt: serverTimestamp()
+                            })
+                        )).catch(error => {
+                            console.error("No se pudieron mover los lugares a Lugares:", error);
+                        });
+                    }
+
+                    const defaultNames = ["✅Tareas", "🛒Compras", "📋Listas", "💸Grandes", "👶🏻Joan", "📍Lugares", "☀️Viajes"];
                     const customNames = tasks
                         .filter(isListRecord)
-                        .map(task => String(task.name || task.title || "").trim())
+                        .map(task => normalizeListName(task.name || task.title))
                         .filter(Boolean);
                     listNames = [...defaultNames, ...new Set(customNames)];
+                    if (activeList === "Lista Viajes") {
+                        activeList = "Viajes";
+                    }
                     applySavedListOrder();
                     if (!listNames.some(name => canonicalPageName(name) === activeList)) {
                         activeList = "Tareas";
