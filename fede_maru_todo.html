@@ -152,6 +152,14 @@
             color: #aeb9c4;
         }
 
+        .list-nav button[draggable="true"] {
+            cursor: grab;
+        }
+
+        .list-nav button.dragging {
+            opacity: .45;
+        }
+
         /* ============================================================
          CONTENT
          ============================================================ */
@@ -172,6 +180,33 @@
             align-items: center;
             margin-bottom: 14px;
             flex-shrink: 0;
+        }
+
+        .header-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .delete-list-btn {
+            width: 42px;
+            height: 42px;
+            padding: 0 !important;
+            border: 1px solid #ee8c8c;
+            border-radius: 10px;
+            background: #ffe1e1;
+            color: #b42323;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .delete-list-btn:hover {
+            background: #ffcaca;
+        }
+
+        .delete-list-btn[hidden] {
+            display: none;
         }
 
         h1 {
@@ -707,8 +742,9 @@
         }
 
         .modal .common-pending-btn {
-            background: #fff;
-            border-color: #cbd2d9;
+            background: #626b78;
+            border-color: #4b5563;
+            color: #fff;
         }
 
         .modal .common-priority-btn {
@@ -719,6 +755,61 @@
         .modal .common-other-btn {
             background: #fff;
             border-color: #cbd2d9;
+        }
+
+        .modal .category-select {
+            width: 100%;
+            border: 1px solid #cbd2d9;
+            border-radius: 10px;
+            padding: 13px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text);
+            background: #f8f9fa;
+        }
+
+        .modal .category-select:hover {
+            background: #eef1f4;
+        }
+
+        .modal .category-select:focus {
+            outline: 2px solid #9bb9d8;
+            outline-offset: 1px;
+        }
+
+        .modal .priority-option {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-height: 44px;
+            padding: 10px 13px;
+            border: 1px solid #efca63;
+            border-radius: 10px;
+            background: #fff5d6;
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .modal .priority-option input {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            margin: 0;
+            border: 2px solid #c89d27;
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+            flex: 0 0 auto;
+        }
+
+        .modal .priority-option input:checked {
+            border-color: #b07e00;
+            background: #f0bf35;
+            box-shadow: inset 0 0 0 4px #fff5d6;
         }
 
         .modal .purchase-normal-btn {
@@ -1054,11 +1145,15 @@
                 aria-label="Listas"></nav>
         </aside>
 
-        <main class="content">
+            <main class="content">
             <div class="content-header">
-                <div>
+                <div class="header-title-group">
+                    <button id="deleteListBtn" class="delete-list-btn" type="button" aria-label="Borrar esta lista"
+                        title="Borrar esta lista" hidden>🗑️</button>
+                    <div>
                     <h1 id="pageTitle">Tareas ✓ </h1>
                     <div id="counter" class="counter"></div>
+                    </div>
                 </div>
                 <button id="addPurchaseGroupBtn" class="color-green add-group-btn font-size-24" type="button" hidden>
                     +
@@ -1088,8 +1183,21 @@
             </div>
 
             <div id="commonTaskActions" class="modal-buttons" hidden>
+                <button id="commonDoneBtn" class="common-done-btn" type="button">Realizado</button>
                 <button id="commonPriorityBtn" class="common-priority-btn" type="button">Prioridad</button>
-                <button id="commonOtherBtn" class="common-other-btn" type="button">Normal</button>
+                <button id="commonOtherBtn" class="common-other-btn" type="button">Pendiente</button>
+                <select id="commonCategorySelect" class="category-select" aria-label="Categoría">
+                    <option value="otros">otros</option>
+                    <option value="higuiene">higuiene</option>
+                    <option value="ropa">ropa</option>
+                    <option value="playa">playa</option>
+                    <option value="montaña">montaña</option>
+                    <option value="joan">joan</option>
+                    <option value="maru">maru</option>
+                    <option value="fede">fede</option>
+                    <option value="jugetes">jugetes</option>
+                    <option value="medicina">medicina</option>
+                </select>
             </div>
 
             <div id="purchaseTaskActions" class="modal-buttons" hidden>
@@ -1143,6 +1251,28 @@
                 <select id="purchaseGroupSelect"></select>
                 <small>También aparecerá siempre en TODO.</small>
             </div>
+            <div id="newListOptions" class="special-task-fields" hidden>
+                <select id="newListStatusInput" aria-label="Estado">
+                    <option value="pendiente">Pendiente</option>
+                    <option value="hecha">Realizado</option>
+                </select>
+                <select id="newListCategoryInput" class="category-select" aria-label="Categoría">
+                    <option value="otros">otros</option>
+                    <option value="higuiene">higuiene</option>
+                    <option value="ropa">ropa</option>
+                    <option value="playa">playa</option>
+                    <option value="montaña">montaña</option>
+                    <option value="joan">joan</option>
+                    <option value="maru">maru</option>
+                    <option value="fede">fede</option>
+                    <option value="jugetes">jugetes</option>
+                    <option value="medicina">medicina</option>
+                </select>
+                <label class="priority-option">
+                    <input id="newListPriorityInput" type="checkbox" />
+                    Prioridad
+                </label>
+            </div>
             <button id="modalAddBtn" class="add-submit-btn" style="margin-right: 8px; padding:20px"
                 type="button">Agregar</button>
             <button id="closeAddModalBtn" class="close-btn" style="color: #030303;background-color:#f44336"
@@ -1171,6 +1301,17 @@
             </div>
             <button id="saveEditBtn" class="add-submit-btn" type="button">Guardar cambios</button>
             <button id="cancelEditBtn" class="close-btn" type="button">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="deleteListBackdrop" class="modal-backdrop">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteListTitle">
+            <h2 id="deleteListTitle">¿Borrar esta lista?</h2>
+            <p>Se eliminarán la lista y todos sus elementos. Para confirmar, escribí <strong>eliminar</strong>.</p>
+            <input id="deleteListConfirmationInput" class="task-input" type="text"
+                placeholder='Escribí "eliminar"' autocomplete="off" />
+            <button id="confirmDeleteListBtn" class="delete-btn" type="button">Borrar lista</button>
+            <button id="cancelDeleteListBtn" class="close-btn" type="button">Cancelar</button>
         </div>
     </div>
 
@@ -1211,8 +1352,8 @@
         const db = getFirestore(app);
 
         const tasksRef = collection(db, "tasks");
-        const listsRef = collection(db, "taskLists");
         const PURCHASE_GROUP_PREFIX = "__SECCION_COMPRAS__:";
+        const LIST_RECORD_TYPE = "__customList";
 
         const defaultPageLabels = new Map([
             ["✅Tareas", "Tareas"],
@@ -1231,6 +1372,8 @@
         let activeList = "Tareas";
         let selectedTask = null;
         let addToPurchaseGroup = "";
+        let draggedListName = "";
+        const listOrderStorageKey = "todolist-list-order";
 
         const taskInput = document.getElementById("taskInput");
         const addBtn = document.getElementById("addBtn");
@@ -1239,6 +1382,11 @@
         const connectionStatus = document.getElementById("connectionStatus");
         const listNav = document.getElementById("listNav");
         const pageTitle = document.getElementById("pageTitle");
+        const deleteListBtn = document.getElementById("deleteListBtn");
+        const deleteListBackdrop = document.getElementById("deleteListBackdrop");
+        const deleteListConfirmationInput = document.getElementById("deleteListConfirmationInput");
+        const confirmDeleteListBtn = document.getElementById("confirmDeleteListBtn");
+        const cancelDeleteListBtn = document.getElementById("cancelDeleteListBtn");
         const addPurchaseGroupBtn = document.getElementById("addPurchaseGroupBtn");
         const specialSearch = document.getElementById("specialSearch");
         const listSearch = document.getElementById("listSearch");
@@ -1249,6 +1397,10 @@
         const specialLocationInput = document.getElementById("specialLocationInput");
         const specialCategoryInput = document.getElementById("specialCategoryInput");
         const specialDescriptionInput = document.getElementById("specialDescriptionInput");
+        const newListOptions = document.getElementById("newListOptions");
+        const newListStatusInput = document.getElementById("newListStatusInput");
+        const newListCategoryInput = document.getElementById("newListCategoryInput");
+        const newListPriorityInput = document.getElementById("newListPriorityInput");
 
         const modalBackdrop = document.getElementById("modalBackdrop");
         const modalTask = document.getElementById("modalTask");
@@ -1280,6 +1432,8 @@
         const purchaseTaskActions = document.getElementById("purchaseTaskActions");
         const commonPriorityBtn = document.getElementById("commonPriorityBtn");
         const commonOtherBtn = document.getElementById("commonOtherBtn");
+        const commonDoneBtn = document.getElementById("commonDoneBtn");
+        const commonCategorySelect = document.getElementById("commonCategorySelect");
         const markMissingBtn = document.getElementById("markMissingBtn");
         const markNormalBtn = document.getElementById("markNormalBtn");
         const purchaseMoveSelect = document.getElementById("purchaseMoveSelect");
@@ -1320,6 +1474,14 @@
                     return aDone ? 1 : -1;
                 }
 
+                if (isCustomList()) {
+                    const aCategory = String(a.categoria || "").trim();
+                    const bCategory = String(b.categoria || "").trim();
+                    const categoryDiff = (aCategory ? 0 : 1) - (bCategory ? 0 : 1) ||
+                        aCategory.localeCompare(bCategory, "es", { sensitivity: "base" });
+                    if (categoryDiff !== 0) return categoryDiff;
+                }
+
                 if (Boolean(a.priority) !== Boolean(b.priority)) {
                     return a.priority ? -1 : 1;
                 }
@@ -1341,6 +1503,11 @@
 
         function isPurchasePage() {
             return activeList === "Compras" || activeList === "Listas";
+        }
+
+        function isCustomList() {
+            return !["Tareas", "Compras", "Listas", "Grandes", "Joan", "Viajes"]
+                .includes(canonicalPageName(activeList));
         }
 
         function sortPurchaseTasks(list) {
@@ -1386,6 +1553,10 @@
                     task.title.startsWith(PURCHASE_GROUP_PREFIX));
         }
 
+        function isListRecord(task) {
+            return task.tipoDeActividad === LIST_RECORD_TYPE && task.esLista === true;
+        }
+
         function purchaseGroupRecordName(task) {
             if (task.title?.startsWith(PURCHASE_GROUP_PREFIX)) {
                 return task.title.slice(PURCHASE_GROUP_PREFIX.length).trim().toUpperCase();
@@ -1400,10 +1571,12 @@
                 task =>
                     (task.tipoDeActividad || "Tareas") === taskListName &&
                     !(isPurchaseView && isPurchaseGroupRecord(task)) &&
+                    !isListRecord(task) &&
                     (activeList !== "Compras" || purchaseStatus(task) === "missing")
             );
             const searchableLists = ["Tareas", "Compras", "Listas", "Grandes", "Joan", "Viajes"];
-            const isSearchableList = searchableLists.includes(canonicalPageName(activeList));
+            const isSearchableList = searchableLists.includes(canonicalPageName(activeList)) ||
+                isCustomList();
             const searchText = specialSearch.value.trim().toLocaleLowerCase();
             const pageTasks = isSearchableList && searchText
                 ? rawPageTasks.filter(task =>
@@ -1432,11 +1605,14 @@
             specialSearch.hidden = !isSearchableList;
             specialSearch.placeholder = activeList === "Listas" || activeList === "Compras"
                 ? "Buscar ítem o sección..."
+                : isCustomList()
+                ? "Buscar elemento..."
                 : "Buscar nombre o lugar...";
             if (!isSearchableList) specialSearch.value = "";
             pageTitle.textContent = `${activeList} ✓ `;
             addBtn.textContent = `+ Agregar a ${activeList}`;
             addModalTitle.textContent = `Agregar elemento a ${activeList}`;
+            deleteListBtn.hidden = !isCustomList();
             addPurchaseGroupBtn.hidden = activeList !== "Listas";
             purchaseGroupField.hidden = !isPurchaseView;
             renderPurchaseGroupOptions();
@@ -1502,12 +1678,17 @@
             }
 
             let badge = "";
+            let categoryBadge = "";
             let daily = "";
             let priority = "";
             let pending = "";
 
             if (task.diaria) {
                 daily = `<span class="badge">DIARIA</span>`;
+            }
+
+            if (task.categoria) {
+                categoryBadge = `<span class="badge category-badge">${String(task.categoria).toLocaleUpperCase()}</span>`;
             }
 
             if (activeList !== "Tareas" && !isPurchasePage() && task.estadoActividad) {
@@ -1551,6 +1732,7 @@
                     </div>
                     ${daily}
                     ${badge}
+                    ${categoryBadge}
                     ${priority}
                 </div>
             `;
@@ -1714,6 +1896,10 @@
 
         function renderTaskSuggestions() {
             taskSuggestionList.innerHTML = "";
+            if (isCustomList()) {
+                taskSuggestionList.hidden = true;
+                return;
+            }
             const queryText = taskInput.value.trim().toLocaleLowerCase();
             if (!queryText || taskSuggestionsDismissed) {
                 taskSuggestionList.hidden = true;
@@ -1893,9 +2079,21 @@
             purchaseTaskActions.style.display = isPurchase ? "grid" : "none";
             editTitleBtn.textContent = isSpecialTask ? "Editar todos los datos" : "Editar título";
             commonPriorityBtn.textContent = isSpecialTask ? "⭐" : "Prioridad";
-            commonOtherBtn.textContent = ["Grandes", "Joan", "Viajes"].includes(
+            commonOtherBtn.textContent = isCustomList()
+                ? "Pendiente"
+                : ["Grandes", "Joan", "Viajes"].includes(
                 canonicalPageName(activeList)
             ) ? "Normal" : "Otro";
+            commonDoneBtn.textContent = task.estadoActividad === "hecha"
+                ? "Marcar pendiente"
+                : "Realizado";
+            const isCommonDone = task.estadoActividad === "hecha" || task.completedBy === "hecha";
+            commonDoneBtn.style.display = isCommonDone ? "none" : "block";
+            commonOtherBtn.style.display = isCommonDone ? "block" : "none";
+            commonDoneBtn.classList.toggle("common-done-btn", !isCommonDone);
+            commonOtherBtn.classList.toggle("common-pending-btn", isCommonDone);
+            commonOtherBtn.classList.toggle("common-other-btn", !isCommonDone);
+            commonCategorySelect.value = task.categoria || "otros";
             deleteBtn.style.display = "block";
             uncompleteBtn.style.display = isPending ? "none" : "block";
             if (isPurchase) {
@@ -1921,6 +2119,40 @@
             modalBackdrop.classList.remove("open");
         }
 
+        function applySavedListOrder() {
+            let savedOrder = [];
+            try {
+                savedOrder = JSON.parse(localStorage.getItem(listOrderStorageKey) || "[]");
+            } catch {
+                savedOrder = [];
+            }
+
+            if (!Array.isArray(savedOrder) || !savedOrder.length) return;
+
+            const currentNames = new Set(listNames);
+            const savedNames = savedOrder.filter(name => currentNames.has(name));
+            const newNames = listNames.filter(name => !savedNames.includes(name));
+            listNames = [...savedNames, ...newNames];
+        }
+
+        function saveListOrder() {
+            localStorage.setItem(listOrderStorageKey, JSON.stringify(listNames));
+        }
+
+        function moveList(draggedName, targetName) {
+            if (!draggedName || draggedName === targetName) return;
+
+            const fromIndex = listNames.indexOf(draggedName);
+            const toIndex = listNames.indexOf(targetName);
+            if (fromIndex < 0 || toIndex < 0) return;
+
+            const [movedName] = listNames.splice(fromIndex, 1);
+            listNames.splice(toIndex, 0, movedName);
+            saveListOrder();
+            renderListNav();
+            render();
+        }
+
         function renderListNav() {
             listNav.innerHTML = "";
 
@@ -1929,9 +2161,27 @@
                 button.type = "button";
                 button.textContent = name;
                 if (className) button.className = className;
+                button.draggable = true;
                 button.classList.toggle("active", pageName === activeList);
                 button.setAttribute("aria-current", pageName === activeList ? "page" : "false");
                 button.style.cssText += "width: 92px; padding:2px; text-align: center; justify-content: center;item-align: center; flex-shrink: 0;";
+                button.addEventListener("dragstart", event => {
+                    draggedListName = name;
+                    button.classList.add("dragging");
+                    event.dataTransfer.effectAllowed = "move";
+                });
+                button.addEventListener("dragend", () => {
+                    draggedListName = "";
+                    button.classList.remove("dragging");
+                });
+                button.addEventListener("dragover", event => {
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = "move";
+                });
+                button.addEventListener("drop", event => {
+                    event.preventDefault();
+                    moveList(draggedListName, name);
+                });
                 button.addEventListener("click", () => {
                     activeList = pageName;
                     renderListNav();
@@ -1962,7 +2212,12 @@
             specialLocationInput.value = "";
             specialCategoryInput.value = "";
             specialDescriptionInput.value = "";
+            newListStatusInput.value = "pendiente";
+            newListCategoryInput.value = "otros";
+            newListPriorityInput.checked = false;
             specialTaskFields.hidden = !["Joan", "Viajes"].includes(canonicalPageName(activeList));
+            newListOptions.hidden = !isCustomList();
+            taskSuggestionList.hidden = isCustomList();
             renderPurchaseGroupOptions();
             if (groupName) purchaseGroupSelect.value = groupName;
             renderTaskSuggestions();
@@ -2182,9 +2437,13 @@
             }
 
             try {
-                await addDoc(listsRef, {
+                await addDoc(tasksRef, {
                     name,
-                    createdAt: serverTimestamp()
+                    title: name,
+                    esLista: true,
+                    tipoDeActividad: LIST_RECORD_TYPE,
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
                 });
 
                 activeList = name;
@@ -2194,7 +2453,54 @@
             }
         }
 
+        function openDeleteListModal() {
+            if (!isCustomList()) return;
+            deleteListConfirmationInput.value = "";
+            deleteListBackdrop.classList.add("open");
+            deleteListConfirmationInput.focus();
+        }
+
+        function closeDeleteListModal() {
+            deleteListBackdrop.classList.remove("open");
+        }
+
+        async function deleteCurrentList() {
+            if (!isCustomList()) return;
+
+            if (deleteListConfirmationInput.value.trim().toLocaleLowerCase() !== "eliminar") {
+                alert('Para borrar la lista tenés que escribir "eliminar".');
+                return;
+            }
+
+            const listToDelete = activeList;
+            const listTasks = tasks.filter(task =>
+                task.tipoDeActividad === listToDelete || (
+                    isListRecord(task) &&
+                    String(task.name || task.title || "").trim() === listToDelete
+                )
+            );
+
+            try {
+                await Promise.all(listTasks.map(task =>
+                    deleteDoc(doc(db, "tasks", task.id))
+                ));
+                closeDeleteListModal();
+                activeList = "Tareas";
+                renderListNav();
+                render();
+            } catch (error) {
+                console.error(error);
+                alert(`No se pudo borrar la lista (${error.code || error.message}).`);
+            }
+        }
+
         closeBtn.addEventListener("click", closeModal);
+        deleteListBtn.addEventListener("click", openDeleteListModal);
+        confirmDeleteListBtn.addEventListener("click", deleteCurrentList);
+        cancelDeleteListBtn.addEventListener("click", closeDeleteListModal);
+        deleteListBackdrop.addEventListener("click", event => {
+            if (event.target === deleteListBackdrop) closeDeleteListModal();
+        });
         editTitleBtn.addEventListener("click", editTaskTitle);
         saveEditBtn.addEventListener("click", saveEditedTask);
         cancelEditBtn.addEventListener("click", () => {
@@ -2248,19 +2554,49 @@
             if (canonicalPageName(activeList) === "Tareas" || isPurchasePage()) return;
 
             const updates = {
-                estadoActividad: status === "otro" ? null : status,
-                priority: status === "prioridad",
-                completedBy: null,
-                completedAt: null,
+                estadoActividad: status === "otro"
+                    ? (isCustomList() ? "pendiente" : null)
+                    : selectedTask.estadoActividad,
+                priority: status === "prioridad"
+                    ? !selectedTask.priority
+                    : selectedTask.priority,
                 updatedAt: serverTimestamp()
             };
+
+            if (status !== "prioridad") {
+                updates.completedBy = null;
+                updates.completedAt = null;
+            }
 
             await updateDoc(doc(db, "tasks", selectedTask.id), updates);
             closeModal();
         }
 
+        commonDoneBtn.addEventListener("click", async () => {
+            if (!selectedTask || canonicalPageName(activeList) === "Tareas" || isPurchasePage()) return;
+
+            const done = selectedTask.estadoActividad === "hecha";
+            await updateDoc(doc(db, "tasks", selectedTask.id), {
+                estadoActividad: done ? "pendiente" : "hecha",
+                completedBy: null,
+                completedAt: done ? null : serverTimestamp(),
+                priority: selectedTask.priority,
+                updatedAt: serverTimestamp()
+            });
+            closeModal();
+        });
+
         commonPriorityBtn.addEventListener("click", () => updateCommonStatus("prioridad"));
         commonOtherBtn.addEventListener("click", () => updateCommonStatus("otro"));
+        commonCategorySelect.addEventListener("change", async () => {
+            if (!selectedTask || canonicalPageName(activeList) === "Tareas" || isPurchasePage()) return;
+
+            await updateDoc(doc(db, "tasks", selectedTask.id), {
+                categoria: commonCategorySelect.value || null,
+                updatedAt: serverTimestamp()
+            });
+            closeModal();
+        });
 
         movePurchaseBtn.addEventListener("click", async () => {
             if (!selectedTask || !isPurchasePage()) return;
@@ -2399,6 +2735,15 @@
                 updatedAt: serverTimestamp()
             };
 
+            if (isCustomList()) {
+                newTask.estadoActividad = newListStatusInput.value;
+                newTask.categoria = newListCategoryInput.value || null;
+                newTask.priority = newListPriorityInput.checked;
+                if (newListStatusInput.value === "hecha") {
+                    newTask.completedAt = serverTimestamp();
+                }
+            }
+
             if (["Joan", "Viajes"].includes(canonicalPageName(activeList))) {
                 newTask.link = specialLinkInput.value.trim();
                 newTask.ubicacion = specialLocationInput.value.trim();
@@ -2431,6 +2776,18 @@
                         id: item.id,
                         ...item.data()
                     }));
+
+                    const defaultNames = ["✅Tareas", "🛒Compras", "📋Listas", "💸Grandes", "👶🏻Joan", "⛰️Viajes"];
+                    const customNames = tasks
+                        .filter(isListRecord)
+                        .map(task => String(task.name || task.title || "").trim())
+                        .filter(Boolean);
+                    listNames = [...defaultNames, ...new Set(customNames)];
+                    applySavedListOrder();
+                    if (!listNames.some(name => canonicalPageName(name) === activeList)) {
+                        activeList = "Tareas";
+                    }
+                    renderListNav();
 
                     purchaseGroups = [...new Set(
                         tasks.flatMap(task => {
@@ -2467,39 +2824,6 @@
                 error => {
                     console.error(error);
                     connectionStatus.textContent = "⚠ Error de conexión";
-                }
-            );
-        }
-
-        function subscribeLists() {
-            const q = query(listsRef, orderBy("createdAt", "asc"));
-
-            onSnapshot(
-                q,
-                snapshot => {
-                    const customNames = snapshot.docs
-                        .map(item => item.data().name)
-                        .filter(name => typeof name === "string" && name.trim())
-                        .map(name => name.trim());
-
-                    const defaultNames = ["✅Tareas", "🛒Compras", "📋Listas", "💸Grandes", "👶🏻Joan", "⛰️Viajes"];
-                    const customUniqueNames = customNames.filter(name =>
-                        !defaultNames.some(
-                            defaultName => canonicalPageName(defaultName).toLocaleLowerCase() === name.toLocaleLowerCase()
-                        )
-                    );
-                    listNames = [...defaultNames, ...new Set(customUniqueNames)];
-
-                    if (!listNames.some(name => canonicalPageName(name) === activeList)) {
-                        activeList = "Tareas";
-                    }
-
-                    renderListNav();
-                    render();
-                },
-                error => {
-                    console.error(error);
-                    connectionStatus.textContent = "⚠ Error al cargar las listas";
                 }
             );
         }
@@ -2561,7 +2885,6 @@
             if (!user) return;
 
             subscribeTasks();
-            subscribeLists();
 
             setInterval(reconcileDailyTasks, 60 * 1000);
         });
